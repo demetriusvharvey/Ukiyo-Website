@@ -8,7 +8,8 @@ type Props = {
   onClose: () => void;
 };
 
-const FORMSPREE_URL = "https://formspree.io/f/mjgegrre";
+const FORM_ENDPOINT = "https://api.web3forms.com/submit";
+const FORM_ACCESS_KEY = "8cd17598-78cf-46d8-b264-bc25cbc65f50";
 
 export default function SubscribeModal({ open, onClose }: Props) {
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -46,13 +47,14 @@ export default function SubscribeModal({ open, onClose }: Props) {
     const data = new FormData(form);
 
     try {
-      const res = await fetch(FORMSPREE_URL, {
+      const res = await fetch(FORM_ENDPOINT, {
         method: "POST",
         body: data,
         headers: { Accept: "application/json" },
       });
+      const result = await res.json().catch(() => null);
 
-      if (res.ok) {
+      if (res.ok && result?.success) {
         setStatus("success");
         form.reset();
         // optional: close after a short moment
@@ -119,8 +121,29 @@ export default function SubscribeModal({ open, onClose }: Props) {
             </p>
 
             <form className="mt-6" onSubmit={handleSubmit}>
-              {/* hidden metadata (optional but nice) */}
+              <input
+                type="hidden"
+                name="access_key"
+                value={FORM_ACCESS_KEY}
+              />
+              <input
+                type="hidden"
+                name="subject"
+                value="New Ukiyo Email Subscriber"
+              />
+              <input
+                type="hidden"
+                name="from_name"
+                value="Ukiyo Virginia Website"
+              />
               <input type="hidden" name="source" value="ukiyo-subscribe-modal" />
+              <input
+                type="checkbox"
+                name="botcheck"
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
+              />
 
               <label className="block">
                 <div className="mb-2 text-[11px] uppercase tracking-[0.22em] text-white/60">
