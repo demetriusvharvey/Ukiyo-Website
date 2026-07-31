@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+const FORM_ENDPOINT = "https://api.web3forms.com/submit";
+const FORM_ACCESS_KEY = "8cd17598-78cf-46d8-b264-bc25cbc65f50";
+
 export default function ReservationsPage() {
   const HERO_BG = "/hero-reserve.png";
 
@@ -67,19 +70,17 @@ export default function ReservationsPage() {
     const form = e.currentTarget;
     const formData = new FormData(form);
 
-    // Formspree endpoint
-    const endpoint = "https://formspree.io/f/xaqdwqyy";
-
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch(FORM_ENDPOINT, {
         method: "POST",
         body: formData,
         headers: {
           Accept: "application/json",
         },
       });
+      const data = await res.json().catch(() => null);
 
-      if (!res.ok) {
+      if (!res.ok || !data?.success) {
         setStatus("error");
         return;
       }
@@ -160,11 +161,27 @@ export default function ReservationsPage() {
               onSubmit={handleSubmit}
               className="mt-10 space-y-6"
             >
-              {/* Optional: better subject in the email */}
               <input
                 type="hidden"
-                name="_subject"
+                name="access_key"
+                value={FORM_ACCESS_KEY}
+              />
+              <input
+                type="hidden"
+                name="subject"
                 value="Ukiyo VIP / Table Reservation"
+              />
+              <input
+                type="hidden"
+                name="from_name"
+                value="Ukiyo Virginia Website"
+              />
+              <input
+                type="checkbox"
+                name="botcheck"
+                className="hidden"
+                tabIndex={-1}
+                autoComplete="off"
               />
 
               {/* Event (replaces Date) */}
